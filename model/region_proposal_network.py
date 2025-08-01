@@ -98,31 +98,34 @@ class RegionProposalNetwork(nn.Module):
                 Its shape is :math:`(H W A, 4)`.
 
         """
+        # 获取锚框anchor
         n, _, hh, ww = x.shape
         anchor = _enumerate_shifted_anchor(
             np.array(self.anchor_base),
-            self.feat_stride, hh, ww)
-
+            self.feat_stride, hh, ww)       # anchor.shape(hh*ww*9, 4)
         n_anchor = anchor.shape[0] // (hh * ww)
-        h = F.relu(self.conv1(x))
+        
+        x = F.relu(self.conv1(x))       # 3*3
 
-        rpn_locs = self.loc(h)
-        # UNNOTE: check whether need contiguous
-        # A: Yes
-        rpn_locs = rpn_locs.permute(0, 2, 3, 1).contiguous().view(n, -1, 4)
-        rpn_scores = self.score(h)
+        # 分支1 回归层，bbox
+        rpn_locs = self.loc(x)          # 1*1
+        rpn_locs = rpn_locs.permute(0, 2, 3, 1).contiguous().view(n, -1, 4)     # (1, anchor.shape[0], 4) 所有锚框的坐标位置
+        
+        # 分支2 分类层，positive/negative
+        rpn_scores = self.score(x)      # 1*1
         rpn_scores = rpn_scores.permute(0, 2, 3, 1).contiguous()
         rpn_softmax_scores = F.softmax(rpn_scores.view(n, hh, ww, n_anchor, 2), dim=4)
-        rpn_fg_scores = rpn_softmax_scores[:, :, :, :, 1].contiguous()
-        rpn_fg_scores = rpn_fg_scores.view(n, -1)
+        rpn_foreground_scores = rpn_softmax_scores[:, :, :, :, 1].contiguous()      # 前景得分
+        rpn_foreground_scores = rpn_foreground_scores.view(n, -1)
         rpn_scores = rpn_scores.view(n, -1, 2)
 
         rois = list()
         roi_indices = list()
-        for i in range(n):
+        for i in range(n):      # batch
+            # 
             roi = self.proposal_layer(
                 rpn_locs[i].cpu().data.numpy(),
-                rpn_fg_scores[i].cpu().data.numpy(),
+                rpn_foreground_scores[i].cpu().data.numpy(),
                 anchor, img_size,
                 scale=scale)
             batch_index = i * np.ones((len(roi),), dtype=np.int32)
@@ -133,7 +136,9 @@ class RegionProposalNetwork(nn.Module):
         roi_indices = np.concatenate(roi_indices, axis=0)
         return rpn_locs, rpn_scores, rois, roi_indices, anchor
 
-
+"""
+* 针对特征图产生锚框
+"""
 def _enumerate_shifted_anchor(anchor_base, feat_stride, height, width):
     # Enumerate all shifted anchors:
     #

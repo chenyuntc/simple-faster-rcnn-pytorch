@@ -18,10 +18,9 @@ from utils.eval_tool import eval_detection_voc
 
 # fix for ulimit
 # https://github.com/pytorch/pytorch/issues/973#issuecomment-346405667
-import resource
-
-rlimit = resource.getrlimit(resource.RLIMIT_NOFILE)
-resource.setrlimit(resource.RLIMIT_NOFILE, (20480, rlimit[1]))
+# import resource
+# rlimit = resource.getrlimit(resource.RLIMIT_NOFILE)
+# resource.setrlimit(resource.RLIMIT_NOFILE, (20480, rlimit[1]))
 
 matplotlib.use('agg')
 
@@ -46,36 +45,37 @@ def eval(dataloader, faster_rcnn, test_num=10000):
         use_07_metric=True)
     return result
 
-
 def train(**kwargs):
     opt._parse(kwargs)
 
-    dataset = Dataset(opt)
-    print('load data')
-    dataloader = data_.DataLoader(dataset, \
+    # 加载数据
+    train_dataset = Dataset(opt)
+    train_dataloader = data_.DataLoader(train_dataset, \
                                   batch_size=1, \
-                                  shuffle=True, \
+                                  shuffle=False, \
                                   # pin_memory=True,
                                   num_workers=opt.num_workers)
-    testset = TestDataset(opt)
-    test_dataloader = data_.DataLoader(testset,
+    eval_dataset = TestDataset(opt)
+    test_dataloader = data_.DataLoader(eval_dataset,
                                        batch_size=1,
                                        num_workers=opt.test_num_workers,
                                        shuffle=False, \
-                                       pin_memory=True
-                                       )
+                                       pin_memory=True)
+    
+    # 加载网络
     faster_rcnn = FasterRCNNVGG16()
-    print('model construct completed')
     trainer = FasterRCNNTrainer(faster_rcnn).cuda()
     if opt.load_path:
         trainer.load(opt.load_path)
         print('load pretrained model from %s' % opt.load_path)
-    trainer.vis.text(dataset.db.label_names, win='labels')
+    trainer.vis.text(train_dataset.db.label_names, win='labels')
     best_map = 0
     lr_ = opt.lr
+    
+    # 执行训练
     for epoch in range(opt.epoch):
         trainer.reset_meters()
-        for ii, (img, bbox_, label_, scale) in tqdm(enumerate(dataloader)):
+        for ii, (img, bbox_, label_, scale) in tqdm(enumerate(train_dataloader)):
             scale = at.scalar(scale)
             img, bbox, label = img.cuda().float(), bbox_.cuda(), label_.cuda()
             trainer.train_step(img, bbox, label, scale)
@@ -128,5 +128,6 @@ def train(**kwargs):
 
 if __name__ == '__main__':
     import fire
-
-    fire.Fire()
+    
+    fire.Fire()     # fire任意 Python 函数、类、对象，自动变成一个命令行程序，无需手动解析参数。
+    # python train.py 函数名 参数 函数名 参数

@@ -59,9 +59,11 @@ class FasterRCNNVGG16(FasterRCNN):
                  ratios=[0.5, 1, 2],
                  anchor_scales=[8, 16, 32]
                  ):
-                 
+        
+        # 特征提取器，分类器         
         extractor, classifier = decom_vgg16()
 
+        # rpn 区域候选网络
         rpn = RegionProposalNetwork(
             512, 512,
             ratios=ratios,
@@ -69,6 +71,7 @@ class FasterRCNNVGG16(FasterRCNN):
             feat_stride=self.feat_stride,
         )
 
+        # 分类头
         head = VGG16RoIHead(
             n_class=n_fg_class + 1,
             roi_size=7,

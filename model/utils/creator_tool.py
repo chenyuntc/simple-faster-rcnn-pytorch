@@ -133,6 +133,9 @@ class ProposalTargetCreator(object):
         return sample_roi, gt_roi_loc, gt_roi_label
 
 
+"""
+从 RPN 提供的候选框（RoIs）中，采样一部分正负样本，并为这些样本分配分类标签与回归目标，供第二阶段的 RoIHead（Fast R-CNN）进行训练。
+"""
 class AnchorTargetCreator(object):
     """Assign the ground truth bounding boxes to anchors.
 
@@ -393,7 +396,7 @@ class ProposalCreator:
 
         # Convert anchors into proposal via bbox transformations.
         # roi = loc2bbox(anchor, loc)
-        roi = loc2bbox(anchor, loc)
+        roi = loc2bbox(anchor, loc)     # 将 anchors 通过回归预测的偏移量 loc 转换为更准确的候选框（proposals）
 
         # Clip predicted boxes to image.
         roi[:, slice(0, 4, 2)] = np.clip(

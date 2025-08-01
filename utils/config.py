@@ -7,7 +7,7 @@ from pprint import pprint
 
 class Config:
     # data
-    voc_data_dir = '/home/cy/.chainer/dataset/pfnet/chainercv/voc/VOCdevkit/VOC2007/'
+    voc_data_dir = 'VOCdevkit/VOC2007/'
     min_size = 600  # image resize
     max_size = 1000 # image resize
     num_workers = 8
@@ -45,10 +45,10 @@ class Config:
 
     test_num = 10000
     # model
-    load_path = None
+    load_path = 'checkpoints/fasterrcnn_12222105_0.712649824453_caffe_pretrain.pth'
 
     caffe_pretrain = False # use caffe pretrained model instead of torchvision
-    caffe_pretrain_path = 'checkpoints/vgg16_caffe.pth'
+    caffe_pretrain_path = None
 
     def _parse(self, kwargs):
         state_dict = self._state_dict()

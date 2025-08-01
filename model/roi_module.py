@@ -11,12 +11,12 @@ from model.utils.roi_cupy import kernel_backward, kernel_forward
 Stream = namedtuple('Stream', ['ptr'])
 
 
-@cupy.util.memoize(for_each_device=True)
+@cupy.memoize(for_each_device=True)
 def load_kernel(kernel_name, code, **kwargs):
     cp.cuda.runtime.free(0)
     code = Template(code).substitute(**kwargs)
-    kernel_code = cupy.cuda.compile_with_cache(code)
-    return kernel_code.get_function(kernel_name)
+    kernel_code = cupy.RawKernel(code, kernel_name)
+    return kernel_code
 
 
 CUDA_NUM_THREADS = 1024
@@ -26,7 +26,7 @@ def GET_BLOCKS(N, K=CUDA_NUM_THREADS):
     return (N + K - 1) // K
 
 
-class RoI(Function):
+class RoI(torch.autograd.Function):
     def __init__(self, outh, outw, spatial_scale):
         self.forward_fn = load_kernel('roi_forward', kernel_forward)
         self.backward_fn = load_kernel('roi_backward', kernel_backward)
@@ -82,7 +82,7 @@ class RoIPooling2D(t.nn.Module):
         self.RoI = RoI(outh, outw, spatial_scale)
 
     def forward(self, x, rois):
-        return self.RoI(x, rois)
+        return self.RoI.forward(x, rois)
 
 
 def test_roi_module():

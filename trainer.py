@@ -94,8 +94,10 @@ class FasterRCNNTrainer(nn.Module):
         _, _, H, W = imgs.shape
         img_size = (H, W)
 
+        # 对图像提取特征
         features = self.faster_rcnn.extractor(imgs)
 
+        # rpn提取rois
         rpn_locs, rpn_scores, rois, roi_indices, anchor = \
             self.faster_rcnn.rpn(features, img_size, scale)
 
