@@ -41,7 +41,7 @@ VGG16 train on `trainval` and test on `test` split.
 
 ### 2.2 Speed
 
-|              Implementation              |   GPU    | Inference | Trainining |
+|              Implementation              |   GPU    | Inference | Training |
 | :--------------------------------------: | :------: | :-------: | :--------: |
 | [origin paper](https://arxiv.org/abs/1506.01497) |   K40    |   5 fps   |     NA     |
 |                 This[1]                  | TITAN Xp | 14-15 fps |   6 fps    |
@@ -62,7 +62,7 @@ conda activate simp
 # install pytorch
 conda install pytorch torchvision cudatoolkit=10.2 -c pytorch
 
-# install other dependancy
+# install other dependency
 pip install visdom scikit-image tqdm fire ipdb pprint matplotlib torchnet
 
 # start visdom
@@ -170,7 +170,7 @@ you may open browser, visit `http://<ip>:8097` and see the visualization of trai
 
 - dataloader: `received 0 items of ancdata` 
 
-  see [discussion](https://github.com/pytorch/pytorch/issues/973#issuecomment-346405667), It's alreadly fixed in [train.py](https://github.com/chenyuntc/simple-faster-rcnn-pytorch/blob/master/train.py#L17-L22). So I think you are free from this problem.
+  see [discussion](https://github.com/pytorch/pytorch/issues/973#issuecomment-346405667), It's already fixed in [train.py](https://github.com/chenyuntc/simple-faster-rcnn-pytorch/blob/master/train.py#L17-L22). So I think you are free from this problem.
   
 - Windows support
 
