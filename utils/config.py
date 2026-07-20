@@ -2,7 +2,7 @@ from pprint import pprint
 
 
 # Default Configs for training
-# NOTE that, config items could be overwriten by passing argument through command line.
+# NOTE that, config items could be overwritten by passing argument through command line.
 # e.g. --voc-data-dir='./data/'
 
 class Config:
